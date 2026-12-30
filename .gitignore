@@ -1,0 +1,21 @@
+# Private: never commit any of this
+.env
+.env.*
+!.env.example
+data/
+backups/
+*.db
+*.db-shm
+*.db-wal
+master.key*
+client_secret*.json
+*.pem
+
+# Made by tools
+node_modules/
+web/dist/
+web/dist-*/
+test-output/
+*.log
+.DS_Store
+Thumbs.db

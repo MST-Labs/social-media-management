@@ -1,0 +1,15 @@
+# Runs the app on an always-on computer or server. See docs/DEPLOYMENT.md.
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    ports: ["127.0.0.1:4820:4820"] # only this computer; put an https proxy in front for the internet
+    environment:
+      SMM_HOSTS: ${SMM_HOSTS:-}
+      SMM_HTTPS: ${SMM_HTTPS:-}
+      SMM_TRUST_PROXY: ${SMM_TRUST_PROXY:-}
+      SMM_MASTER_KEY: ${SMM_MASTER_KEY:-}
+      SMM_TZ: ${SMM_TZ:-}
+    volumes: ["smm-data:/data"]
+volumes:
+  smm-data:

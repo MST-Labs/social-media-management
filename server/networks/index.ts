@@ -1,0 +1,10 @@
+import { adapter as bluesky } from './bluesky.ts';
+import { adapter as facebook } from './facebook.ts';
+import { adapter as linkedin } from './linkedin.ts';
+import { adapter as mastodon } from './mastodon.ts';
+import { adapter as telegram } from './telegram.ts';
+import { adapter as threads } from './threads.ts';
+import type { Adapter, Network } from './types.ts';
+import { adapter as wordpress } from './wordpress.ts';
+import { adapter as youtube } from './youtube.ts';
+export const ADAPTERS: Partial<Record<Network, Adapter>> = { telegram, bluesky, mastodon, wordpress, facebook, threads, linkedin, youtube };

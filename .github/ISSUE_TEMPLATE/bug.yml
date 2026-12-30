@@ -1,0 +1,22 @@
+name: Something does not work
+description: Tell us what went wrong
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Leave out passwords, keys, private posts and real names. Security problems go to the Security tab, not here.
+  - type: textarea
+    id: what
+    attributes: { label: What did you do, and what happened? }
+    validations: { required: true }
+  - type: textarea
+    id: expected
+    attributes: { label: What did you expect? }
+  - type: input
+    id: version
+    attributes: { label: Version, description: "Page Settings, part About" }
+    validations: { required: true }
+  - type: dropdown
+    id: system
+    attributes: { label: System, options: [Windows, macOS, Linux, Docker] }
+    validations: { required: true }

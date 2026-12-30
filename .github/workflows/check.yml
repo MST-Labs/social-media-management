@@ -1,0 +1,62 @@
+name: Check
+on:
+  push: { branches: [main] }
+  pull_request:
+  schedule: [{ cron: "17 5 * * 1" }] # also weekly, for new problems in packages
+permissions: { contents: read }
+concurrency: { group: "${{ github.workflow }}-${{ github.ref }}", cancel-in-progress: true }
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix: { os: [ubuntu-latest, windows-latest, macos-latest] }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 26, cache: npm }
+      - run: npm ci
+      - run: npm run check
+      - run: npm run build
+      - name: The start file, in a folder with an awkward name
+        shell: bash
+        run: |
+          SOURCE="$PWD"
+          mkdir "../Tom & Jerry's 100% !new (copy)"
+          cd "../Tom & Jerry's 100% !new (copy)"
+          git clone -q "$SOURCE" .
+          node scripts/start.mjs --prepare
+          test -f web/dist/index.html
+      - name: The way of a new user in a real browser
+        run: npm run test:browser
+
+  packages:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false, fetch-depth: 0 }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 26 }
+      - name: Known problems in packages
+        run: npm audit --audit-level=high
+      - name: Keys and private data in every earlier version
+        run: node scripts/check-private.ts --history
+
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - name: Build, start and set the first password
+        run: |
+          docker compose up -d --build --wait
+          curl -fsS http://127.0.0.1:4820/api/health
+          CODE=$(docker compose logs app | grep -o 'Setup code: [a-z0-9-]*' | cut -d' ' -f3)
+          curl -fsS -H 'content-type: application/json' -d "{\"password\":\"only-for-testing-123\",\"code\":\"$CODE\"}" http://127.0.0.1:4820/api/setup
+          docker compose restart app
+          docker compose down -v

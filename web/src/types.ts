@@ -1,0 +1,52 @@
+import type { runView } from '../../server/agents/team.ts';
+import type { listAutomations } from '../../server/automations.ts';
+import type { accountView } from '../../server/brands.ts';
+import type { listInbox, listRules } from '../../server/inbox.ts';
+import type { analytics, learnings } from '../../server/insights.ts';
+import type { mediaView } from '../../server/media.ts';
+import type { PostView } from '../../server/posts.ts';
+import type { listIdeas, listItems, listSources } from '../../server/research.ts';
+export type Post = PostView;
+export type Account = ReturnType<typeof accountView>;
+export type MediaItem = ReturnType<typeof mediaView>;
+export type Analytics = ReturnType<typeof analytics>;
+export type Automation = ReturnType<typeof listAutomations>[number];
+export type Item = ReturnType<typeof listItems>[number];
+export type Source = ReturnType<typeof listSources>[number];
+export type Idea = ReturnType<typeof listIdeas>[number];
+export type Message = ReturnType<typeof listInbox>[number];
+export type Rule = ReturnType<typeof listRules>[number];
+export type Run = ReturnType<typeof runView>;
+export type Lesson = ReturnType<typeof learnings>[number];
+export interface Overview {
+  now: string;
+  timezone: string;
+  counts: { drafts: number; inReview: number; approved: number; scheduled: number; published: number; failed: number; needsCheck: number };
+  next: Post[];
+  waiting: Post[];
+  accounts: Account[];
+  totals: Analytics['totals'];
+  followers: Analytics['accounts'];
+  gaps: string[];
+  automations: Automation[];
+  aiTasksWaiting: number;
+  newMessages: number;
+  alerts: { id: string; level: string; message: string; createdAt: string }[];
+  livePublishing: boolean;
+  paused: boolean;
+  sentThisMonth: { real: number; simulated: number };
+  cost: string;
+}
+export interface SettingsData {
+  livePublishing: boolean;
+  paused: boolean;
+  aiEngine: 'assistant' | 'local' | 'template';
+  localModelUrl: string;
+  localModel: string;
+  timezone: string;
+  version: string;
+  appFolder: string;
+  dataFolder: string;
+  backupFolder: string;
+  lastBackup: string | null;
+}
